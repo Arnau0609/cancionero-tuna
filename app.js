@@ -15,10 +15,11 @@
    ========================================================= */
 
 
-/* ---------- Miniaturas (en prueba) ---------- */
+/* ---------- Miniaturas ---------- */
 /* Cada cuadrado de material enseña una imagen pequeña del archivo, que hace
    Drive: la primera página de un PDF, la foto reducida o un fotograma del vídeo.
-   Están a prueba (ver registro de decisiones, pregunta abierta del 25/11/2026).
+   Los audios llevan en su lugar el dibujo de una onda de sonido. Arnau las dio
+   por buenas el 07/12/2026 (ver registro de decisiones).
    Para quitarlas basta con poner false: los cuadrados vuelven a ser solo texto.
    Su CSS está junto en estilos.css, sección "8 bis. Miniaturas". */
 const MOSTRAR_MINIATURAS = true;
@@ -1076,6 +1077,14 @@ function htmlFilas(cancion) {
 function htmlRecuadro(cancion, material) {
   const direccion = `#${cancion.id}-${material.id}`;
   const nombre = escaparHtml(material.nombre);
+  if (llevaDibujoAudio(material)) {
+    /* Audio: en el hueco de la imagen, el dibujo de una onda de sonido. Es el
+       mismo en todos los audios y no pide nada a Drive. */
+    return `<a class="material con-miniatura" href="${direccion}">` +
+             `<span class="dibujo-audio">${DIBUJO_AUDIO}</span>` +
+             `<span class="nombre-material">${nombre}</span>` +
+           `</a>`;
+  }
   if (!llevaMiniatura(material)) {
     return `<a class="material" href="${direccion}">${nombre}</a>`;
   }
@@ -1093,8 +1102,20 @@ function htmlRecuadro(cancion, material) {
 /* Tipos que son un documento para leer (foto o PDF): llevan modo atril */
 const TIPOS_DOCUMENTO = ['letra', 'tablatura', 'partitura'];
 
+/* Los audios no tienen imagen propia: llevan el dibujo de una onda (decidido por
+   Arnau el 07/12/2026, al dar por buenas las miniaturas). Va con las miniaturas:
+   si se quitan, los audios vuelven a ser solo texto. */
+function llevaDibujoAudio(material) {
+  return MOSTRAR_MINIATURAS && material.tipo === 'audio';
+}
+
+/* Dibujo de una onda de sonido: barras verticales de distintas alturas,
+   centradas en la línea del medio (y = 12). Toma el color del CSS (lila). */
+const DIBUJO_AUDIO = '<svg viewBox="0 0 48 24" aria-hidden="true">' +
+                     '<path d="M4 10 L4 14 M10 7 L10 17 M16 3 L16 21 M22 8 L22 16 ' +
+                     'M28 2 L28 22 M34 6 L34 18 M40 9 L40 15 M46 11 L46 13"/></svg>';
+
 /* Miniatura solo para lo que tiene imagen: documentos (foto o PDF) y vídeos.
-   Los audios no tienen nada que enseñar; se quedan con el nombre, como antes.
    Si Google ha bloqueado hace poco, tampoco: mejor no pedirle nada más. */
 function llevaMiniatura(material) {
   return MOSTRAR_MINIATURAS

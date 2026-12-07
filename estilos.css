@@ -401,7 +401,7 @@ article h2 {
 }
 
 
-/* ---------- 8 bis. Miniaturas (en prueba) ---------- */
+/* ---------- 8 bis. Miniaturas ---------- */
 /* Cuadrados con una imagen del archivo (1ª página del PDF, foto, fotograma del
    vídeo): la imagen arriba y el nombre debajo, en su franja. El cuadrado sigue
    siendo cuadrado, así que la cuadrícula no crece.
@@ -425,6 +425,28 @@ article h2 {
   object-fit: cover;
   object-position: top;
   background: var(--fondo);  /* mientras llega, un gris suave en vez de un hueco */
+}
+
+/* Audios: en el hueco de la imagen, el dibujo de una onda de sonido en lila,
+   sobre el mismo gris suave que tiene una miniatura mientras carga. En el tema
+   oscuro, --lila ya es el lila claro, así que no hace falta nada más. */
+.dibujo-audio {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  background: var(--fondo);
+  color: var(--lila);
+}
+
+.dibujo-audio svg {
+  width: 55%;
+  max-height: 70%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;     /* barras con las puntas redondeadas */
 }
 
 /* El nombre, en una franja propia bajo la imagen, con el fondo del cuadrado:
