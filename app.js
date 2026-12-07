@@ -238,8 +238,10 @@ const ICONO_SALIR_ATRIL = '<svg class="icono" viewBox="0 0 24 24" aria-hidden="t
    La contraseña se reparte dentro del enlace ("enlace mágico"):
      https://…/#clave=<contraseña>
    Lo que va detrás de # (el hash) nunca sale del móvil: el navegador no se lo
-   manda a GitHub. Al abrirlo, la web guarda la contraseña en el móvil
-   (localStorage) y la borra de la dirección al momento.
+   manda a GitHub. Al abrirlo, la web guarda la contraseña solo mientras la
+   pestaña siga abierta (sessionStorage) y la borra de la dirección al momento.
+   Al cerrar la pestaña se olvida: en un ordenador prestado no se queda guardada
+   (decidido por Arnau el 07/12/2026).
 
    Cómo se descifra (Web Crypto, lo que trae el navegador; nada de fuera):
    1. PBKDF2 convierte la contraseña en una llave de 256 bits. Repite la cuenta
@@ -252,7 +254,7 @@ const ICONO_SALIR_ATRIL = '<svg class="icono" viewBox="0 0 24 24" aria-hidden="t
       sabe que la contraseña es incorrecta. El "iv" es otro valor al azar que
       necesita AES-GCM, también guardado en el archivo. */
 
-const CLAVE_CONTRASENA = 'cancionero-contrasena';   // nombre del cajón en localStorage
+const CLAVE_CONTRASENA = 'cancionero-contrasena';   // nombre del cajón en sessionStorage
 const PREFIJO_ENLACE = '#clave=';
 
 /* Si la dirección trae #clave=…, lee la contraseña y quita el hash sin recargar.
@@ -281,27 +283,39 @@ function limpiarContrasena(texto) {
   return texto.normalize('NFC').trim();
 }
 
-/* localStorage, con try: algunos navegadores en modo privado no dejan usarlo.
-   Entonces no se recuerda y se pide la contraseña cada vez. */
+/* sessionStorage es como localStorage, pero se vacía al cerrar la pestaña: al
+   recargar o al ir de una canción a otra sigue ahí, y al volver a abrir la web
+   se pide otra vez. Con try: algunos navegadores en modo privado no dejan usarlo;
+   entonces se pide en cada carga. */
 function leerContrasenaGuardada() {
   try {
-    return localStorage.getItem(CLAVE_CONTRASENA);
+    return sessionStorage.getItem(CLAVE_CONTRASENA);
   } catch {
     return null;
   }
 }
 
+/* Hasta el 07/12/2026 la contraseña se guardaba para siempre (localStorage).
+   Si un navegador la tiene de entonces, se borra, para que no se quede ahí. */
+function borrarContrasenaAntigua() {
+  try {
+    localStorage.removeItem(CLAVE_CONTRASENA);
+  } catch {
+    // Nada que borrar
+  }
+}
+
 function guardarContrasena(contrasena) {
   try {
-    localStorage.setItem(CLAVE_CONTRASENA, contrasena);
+    sessionStorage.setItem(CLAVE_CONTRASENA, contrasena);
   } catch {
-    // Sin localStorage: vale para esta visita, pero la próxima la volverá a pedir
+    // Sin sessionStorage: vale para esta carga, pero al recargar la volverá a pedir
   }
 }
 
 function olvidarContrasena() {
   try {
-    localStorage.removeItem(CLAVE_CONTRASENA);
+    sessionStorage.removeItem(CLAVE_CONTRASENA);
   } catch {
     // Nada que borrar
   }
@@ -324,8 +338,11 @@ async function abrirCatalogoCifrado(cifrado) {
     throw new Error('Este navegador no tiene Web Crypto (¿página sin https?)');
   }
 
+  // Si el navegador tiene la contraseña de antes guardada para siempre, fuera
+  borrarContrasenaAntigua();
+
   // La del enlace, si se acaba de abrir; si no, la que se guardó otra vez.
-  // Se usa la del enlace directamente (no desde localStorage) para que funcione
+  // Se usa la del enlace directamente (no desde sessionStorage) para que funcione
   // aunque el navegador no deje guardar nada.
   const contrasena = contrasenaDelEnlace || leerContrasenaGuardada();
   if (!contrasena) {
