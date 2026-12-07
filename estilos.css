@@ -1,0 +1,762 @@
+/* =========================================================
+   Estilos del cancionero de la Tuna de Teleco
+   Escrito primero para móvil; al final, ajustes para pantallas grandes.
+   ========================================================= */
+
+
+/* ---------- 1. Variables: colores del tema claro ---------- */
+/* Se definen una vez en :root (la raíz de la página) y se usan con var(--nombre). */
+:root {
+  /* Le dice al navegador que la página sabe verse en claro y en oscuro:
+     así adapta también las barras de desplazamiento y los controles. */
+  color-scheme: light dark;
+
+  --fondo: #f4f4f5;          /* gris claro neutro */
+  --superficie: #ffffff;     /* fondo de las tarjetas */
+  --texto: #1c1c1e;
+  --texto-suave: #5f5f66;    /* textos secundarios */
+  --borde: #dcdce0;
+
+  /* Colores de la Tuna de Teleco. Tonos oscuros para que se lean bien
+     sobre fondo claro (un naranja vivo sobre blanco apenas contrasta). */
+  --lila: #6b3fa0;
+  --naranja: #ad5400;        /* contraste 4,7 sobre --fondo (mínimo 4,5 para texto normal) */
+
+  /* Alegreya: serif de trazo caligráfico, de libro antiguo (como un cancionero impreso) */
+  --fuente-titulos: "Alegreya", Georgia, serif;
+  --fuente-texto: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+
+/* ---------- 2. Tema oscuro automático ---------- */
+/* Solo se aplica si el móvil u ordenador está en modo oscuro.
+   Basta con redefinir las variables: el resto del CSS no cambia. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #141416;
+    --superficie: #1f1f23;
+    --texto: #ececf0;
+    --texto-suave: #a4a4ad;
+    --borde: #34343a;
+
+    /* Sobre fondo oscuro, al revés: tonos más claros y vivos */
+    --lila: #c3a2ee;
+    --naranja: #f5a04a;
+  }
+}
+
+
+/* ---------- 3. Base ---------- */
+/* El ancho y el alto incluyen el relleno y el borde: así width: 100% nunca se sale. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente-texto);   /* lo heredan todos los elementos de dentro */
+  line-height: 1.5;
+
+  /* Partes que dibuja el navegador, con los colores de la tuna en vez de su azul:
+     accent-color = casillas y controles; caret-color = cursor al escribir.
+     Se heredan, así que basta con ponerlas aquí. */
+  accent-color: var(--lila);
+  caret-color: var(--lila);
+}
+
+/* Texto seleccionado (al mantener pulsado en el móvil): lila al 30 %.
+   color-mix() mezcla el lila con transparente; en oscuro usa solo el lila claro. */
+::selection {
+  background: color-mix(in srgb, var(--lila) 30%, transparent);
+}
+
+/* Columna central: en el móvil ocupa todo el ancho; en el ordenador no pasa de 48rem
+   (líneas demasiado largas cansan al leer). */
+header,
+main {
+  max-width: 48rem;
+  margin: 0 auto;           /* auto a izquierda y derecha = centrado */
+  padding: 0 1rem;
+}
+
+h1, h2 {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+
+/* ---------- 4. Cabecera ---------- */
+header {
+  padding-top: 2rem;
+  padding-bottom: 1rem;
+}
+
+/* Título, con una línea naranja debajo: el otro color de la tuna */
+h1 {
+  margin: 0;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--naranja);
+  color: var(--lila);
+  font-size: 2.5rem;
+}
+
+
+/* ---------- 5. Navegación: una canción y un material cada vez ---------- */
+/* Sin JavaScript: el hash de la URL decide qué se ve.
+   :target = el elemento cuyo id coincide con el hash.
+   #nombre-cancion           → se ve la ficha de la canción
+   #nombre-cancion-material  → se ve la ficha y, debajo, el visor de ese material */
+
+/* Todas las fichas ocultas... */
+article {
+  display: none;
+}
+
+/* ...salvo la que está en la URL, o la que contiene el material que está en la URL.
+   :has() = "que contiene". */
+article:target,
+article:has(:target) {
+  display: block;
+}
+
+/* Si hay algo abierto (ficha o material), se oculta la lista de canciones */
+main:has(:target) .lista {
+  display: none;
+}
+
+/* El mensaje de bienvenida solo se usa en pantallas anchas (sección 10) */
+.bienvenida {
+  display: none;
+}
+
+/* Los visores de material, igual: ocultos salvo el que está en la URL */
+.visor {
+  display: none;
+}
+
+.visor:target {
+  display: block;
+}
+
+/* Al saltar a un #id, el navegador baja hasta dejar ese elemento arriba del todo.
+   scroll-margin-top le pide que deje ese espacio libre por encima. */
+
+/* Ficha: margen enorme → el navegador "no puede" bajar tanto y se queda arriba
+   del todo, con la cabecera visible. */
+article {
+  scroll-margin-top: 100vh;
+}
+
+/* Visor: en el móvil quedaría por debajo del borde de la pantalla. Se baja lo justo
+   para que empiece al 35 % del alto: se ve el material y, encima, parte de la cuadrícula. */
+.visor {
+  scroll-margin-top: 35vh;
+}
+
+
+/* ---------- 6. Lista de canciones ---------- */
+.lista {
+  padding: 1.5rem 0;
+}
+
+.lista h2 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+}
+
+/* Caja del buscador (y campo de la contraseña): mismo aspecto que las tarjetas */
+.buscador,
+.campo-contrasena {
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  /* Esquinas rectas, como el resto de cajas. Hay que decirlo: Safari redondea
+     solo los campos de búsqueda si no se le indica lo contrario. */
+  border-radius: 0;
+  -webkit-appearance: none;
+  color: var(--texto);
+  font: inherit;            /* misma fuente que el resto (los campos no la heredan solos) */
+  font-size: 1rem;           /* 16 px o más: así el iPhone no amplía la página al escribir */
+}
+
+/* Al escribir: sin el contorno del navegador; solo el borde pasa a lila, discreto,
+   para que se note dónde está el cursor */
+.buscador:focus,
+.campo-contrasena:focus {
+  outline: none;
+  border-color: var(--lila);
+}
+
+.sin-resultados {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+/* Quita los puntos y la sangría de la lista */
+.lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada canción es una tarjeta tocable */
+.lista a {
+  display: block;            /* el enlace ocupa toda la tarjeta, no solo el texto */
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--lila);   /* esquinas rectas: la franja no choca con un redondeo */
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;     /* sin subrayado */
+}
+
+/* Al pasar el ratón o tocarla, el borde se pone naranja */
+.lista a:hover,
+.lista a:focus-visible {
+  border-color: var(--naranja);
+}
+
+
+/* ---------- 6 bis. Pantalla de contraseña (solo en la web publicada) ---------- */
+/* hidden oculta un elemento, pero cualquier display del CSS le gana (main lo
+   tiene en pantallas grandes). Esto asegura que, oculto, se quede oculto. */
+main[hidden],
+.acceso[hidden] {
+  display: none;
+}
+
+/* Misma columna que la cabecera, para que empiece justo debajo del título.
+   "Cargando…" del principio, igual, y en gris suave como los demás "Cargando…" */
+.acceso,
+.carga-inicial {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.carga-inicial {
+  color: var(--texto-suave);
+}
+
+/* En pantallas anchas, el campo y el botón no se estiran más de lo razonable */
+.acceso > * {
+  max-width: 28rem;
+}
+
+.acceso h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.acceso p {
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+}
+
+.campo-contrasena {
+  display: block;
+}
+
+/* "Contraseña incorrecta": en naranja, el color que llama la atención, y en negrita */
+.acceso .aviso-acceso {
+  color: var(--naranja);
+  font-weight: 600;
+}
+
+/* Botón "Entrar": relleno de lila, como el botón de velocidad elegido; ocupa
+   todo el ancho para que sea fácil de tocar en el móvil */
+.acceso button {
+  width: 100%;
+  min-height: 2.75rem;       /* zona de toque cómoda (unos 44 px) */
+  padding: 0 1rem;
+  background: var(--lila);
+  border: 1px solid var(--lila);
+  border-radius: 0;
+  color: var(--fondo);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acceso button:hover,
+.acceso button:focus-visible {
+  border-color: var(--naranja);
+  outline: 2px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+/* Mientras comprueba la contraseña */
+.acceso button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+
+/* ---------- 7. Ficha de canción ---------- */
+article {
+  padding: 1.5rem 0;
+}
+
+/* Enlace "← Todas las canciones" */
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;         /* zona de toque cómoda */
+  color: var(--lila);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+article h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.resumen {
+  margin: 0.25rem 0 1rem;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+
+/* ---------- 8. Cuadrícula de materiales ---------- */
+/* Una fila por tipo de material (letra, tablaturas, audios, vídeos).
+   Cada fila es una cuadrícula (CSS Grid): en el móvil, 3 columnas iguales;
+   si un tipo tiene más de 3, sigue en la línea de debajo. */
+.materiales {
+  margin-bottom: 1rem;
+}
+
+.fila {
+  display: grid;
+  /* minmax(0, 1fr): las tres columnas miden siempre lo mismo, aunque un nombre
+     tenga una palabra más larga que el cuadrado (con solo 1fr, esa columna se
+     ensancharía para que cupiera) */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;               /* separación entre cuadrados */
+  margin-bottom: 0.5rem;     /* separación entre tipos */
+}
+
+/* Cada material es un cuadrado tocable */
+.material {
+  aspect-ratio: 1;           /* alto = ancho: cuadrado */
+  display: block;            /* un enlace es "en línea"; en bloque acepta alto y ancho */
+  padding: 0.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--lila);
+  color: var(--texto);
+  /* 0.85rem (13,6 px) y relleno de 0.5rem: lo justo para que las palabras más
+     largas de ahora (unas 12 letras, contando paréntesis) quepan enteras en un móvil
+     de 360 px, donde cada cuadrado mide unos 104 px. Con 0.9rem no cabían y se
+     partían a media palabra. En pantallas grandes vuelve a 0.9rem (sección 10). */
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  /* Si algún día un nombre trae una palabra aún más larga ("Acompañamiento"):
+     - hyphens: auto la parte por una sílaba y pone guion, como en un libro. Sabe
+       dónde cortar porque la página dice que está en español (lang="es" en
+       index.html). -webkit- es para el iPhone. hyphenate-limit-chars lo deja
+       solo para palabras de 10 letras o más, para que no corte palabras normales
+       como "principal", y con al menos 3 letras a cada lado del guion (con 4,
+       "Instructor" no tendría dónde cortarse: ins-truc-tor).
+     - break-word, solo si aun así no cabe (navegador sin diccionario, como
+       Chrome en Windows): parte donde haga falta antes que salirse del cuadrado. */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 3 3;
+  overflow-wrap: break-word;
+}
+
+.material:hover,
+.material:focus-visible {
+  border-color: var(--naranja);
+}
+
+/* Título de cada fila (Letra, Audios, Vídeo…): en naranja y en la fuente del texto,
+   para que no compita con el título de la canción. Más espacio encima que debajo:
+   así se ve que va con la fila de abajo y no con la de arriba. */
+.tipo-fila {
+  margin: 1rem 0 0.4rem;
+  color: var(--naranja);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* El primero no necesita separarse de nada */
+.tipo-fila:first-child {
+  margin-top: 0;
+}
+
+
+/* ---------- 8 bis. Miniaturas (en prueba) ---------- */
+/* Cuadrados con una imagen del archivo (1ª página del PDF, foto, fotograma del
+   vídeo): la imagen arriba y el nombre debajo, en su franja. El cuadrado sigue
+   siendo cuadrado, así que la cuadrícula no crece.
+   Para quitarlas: MOSTRAR_MINIATURAS = false en app.js (y, si se quiere limpiar,
+   borrar esta sección entera; sin la clase con-miniatura no hace nada). */
+.material.con-miniatura {
+  display: flex;
+  flex-direction: column;
+  padding: 0;                /* la imagen llega hasta los bordes */
+  overflow: hidden;
+}
+
+/* La imagen ocupa el sitio que deja el nombre. object-fit: cover la recorta
+   para llenar el hueco sin deformarla; object-position: top se queda con la parte
+   de arriba, que en una letra o una partitura es el título. */
+.miniatura {
+  display: block;
+  flex: 1;
+  min-height: 0;             /* que pueda encogerse si el nombre ocupa varias líneas */
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--fondo);  /* mientras llega, un gris suave en vez de un hueco */
+}
+
+/* El nombre, en una franja propia bajo la imagen, con el fondo del cuadrado:
+   se lee igual en claro y en oscuro, sea la imagen como sea. Solo dentro de
+   .con-miniatura: si la imagen falla y se quita, el nombre queda como texto normal. */
+.con-miniatura .nombre-material {
+  padding: 0.4rem 0.5rem 0.5rem;   /* en pantallas grandes, 0.6rem a los lados (sección 10) */
+  border-top: 1px solid var(--borde);
+}
+
+/* En el tema oscuro, una página blanca de PDF deslumbra al lado de todo lo
+   demás: se baja un poco su brillo */
+@media (prefers-color-scheme: dark) {
+  .miniatura {
+    filter: brightness(0.8);
+  }
+}
+
+
+/* ---------- 9. Visor del material abierto ---------- */
+.visor {
+  padding: 0.75rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+/* Título a la izquierda y "✕ Cerrar" a la derecha, en la misma línea */
+.visor-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.visor h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* "Atril" y "Cerrar", juntos a la derecha; no se encogen aunque el título sea largo */
+.acciones {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1rem;
+}
+
+/* "Atril" es un botón y "Cerrar" un enlace, pero se ven igual: texto lila con icono */
+.cerrar,
+.boton-atril {
+  padding: 0.5rem 0;         /* zona de toque cómoda */
+  background: none;
+  border: 0;
+  color: var(--lila);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;       /* que "✕ Cerrar" no se parta en dos líneas */
+  cursor: pointer;
+}
+
+/* Iconos SVG (flecha de volver, aspa de cerrar), dibujados en app.js.
+   1em = el tamaño de la letra de al lado; currentColor = el color de ese texto.
+   fill: none + stroke = solo la línea, sin relleno. */
+.icono {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;   /* lo baja un poco para que quede centrado con el texto */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;      /* extremos de la línea redondeados */
+  stroke-linejoin: round;     /* esquinas de la flecha redondeadas */
+}
+
+/* Visor de Drive de repuesto (iframe), solo si un archivo no carga en el nuestro.
+   El contenido de dentro es de Google y no se puede cambiar; solo el marco. */
+iframe {
+  display: block;   /* quita el hueco de debajo que dejan los elementos "en línea" */
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 4px;
+}
+
+/* Alto según lo que muestra: documentos casi toda la pantalla, el reproductor de
+   audio de Drive necesita unos 200 px para no cortarse y los vídeos van en 16:9 */
+.letra iframe,
+.tablatura iframe,
+.partitura iframe {
+  height: 75vh;
+}
+
+.audio iframe {
+  height: 200px;
+}
+
+.video iframe {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+/* En el modo atril, el documento ocupa toda la altura (dvh = alto real de la pantalla) */
+.en-atril iframe {
+  height: calc(100dvh - 7rem);
+}
+
+/* Reproductor de audio propio: el del navegador, a todo el ancho del visor.
+   Su dibujo lo pone cada navegador; color-scheme (sección 1) lo pasa a oscuro
+   y accent-color (sección 3) le da el lila donde el navegador lo permite. */
+.visor audio {
+  display: block;
+  width: 100%;
+}
+
+/* Reproductor de vídeo propio, también a todo el ancho.
+   - aspect-ratio "auto 16 / 9": mientras no se sabe la forma del vídeo (aún no ha
+     cargado), reserva un hueco apaisado; cuando llega, usa la forma real del vídeo.
+   - max-height: un vídeo grabado en vertical no pasa del 70 % del alto de la
+     pantalla, para que se vean a la vez los controles y la fila de velocidad.
+     Si sobra hueco a los lados, el navegador lo rellena con el fondo negro. */
+.visor video {
+  display: block;
+  width: 100%;
+  aspect-ratio: auto 16 / 9;
+  max-height: 70vh;
+  background: #000;
+  border-radius: 4px;
+}
+
+/* Fila de velocidad: "Velocidad" y tres botones (0,5× · 0,75× · 1×) */
+.velocidad {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.velocidad span {
+  margin-right: auto;        /* empuja los botones a la derecha */
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Botones con el aspecto de los cuadrados de material: esquinas rectas y borde fino */
+.velocidad button {
+  min-width: 3.5rem;
+  min-height: 2.75rem;       /* zona de toque cómoda en el móvil (unos 44 px) */
+  padding: 0 0.6rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 0;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.velocidad button:hover,
+.velocidad button:focus-visible {
+  border-color: var(--naranja);
+}
+
+/* El elegido, relleno de lila. El texto toma el color del fondo de la página,
+   que contrasta con el lila tanto en claro como en oscuro. */
+.velocidad button[aria-pressed="true"] {
+  background: var(--lila);
+  border-color: var(--lila);
+  color: var(--fondo);
+}
+
+/* Documentos (letras, tablaturas, partituras) mientras se pregunta a Drive qué son */
+.cargando {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+/* Foto o PDF con zoom: el marco solo deja al navegador desplazar con un dedo
+   (pan-x pan-y); el pellizco lo gestiona app.js. Al ampliar, la foto o las
+   páginas se hacen más anchas que el marco y este se desplaza a los lados;
+   arriba y abajo se desplaza la página. */
+.documento.con-zoom {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+}
+
+.documento img {
+  display: block;
+  width: 100%;               /* app.js lo cambia al ampliar (200 %, 300 %…) */
+  max-width: none;
+  height: auto;
+}
+
+/* PDF: las páginas una debajo de otra, como hojas sueltas, con un borde fino
+   para que una página blanca no se confunda con el fondo del visor */
+.paginas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;               /* app.js lo cambia al ampliar, como en las fotos */
+}
+
+/* outline y no border: se dibuja por encima del borde de la página sin ocupar
+   sitio, así la hoja mide justo el ancho del visor y app.js acierta con sus píxeles */
+.pagina {
+  outline: 1px solid var(--borde);
+  outline-offset: -1px;
+}
+
+/* Cada página es un lienzo (canvas) dibujado por PDF.js con muchos píxeles;
+   aquí se encaja en el ancho de la hoja */
+.pagina canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Aviso si un archivo no carga */
+.aviso-carga {
+  margin: 0.75rem 0 0;
+  color: var(--texto-suave);
+}
+
+.aviso-carga a {
+  color: var(--lila);
+  font-weight: 600;
+}
+
+/* Modo atril: el visor tapa toda la página (también donde no hay pantalla
+   completa de verdad, como en el iPhone) y se desplaza por dentro */
+.visor.en-atril {
+  position: fixed;
+  inset: 0;                  /* pegado a los cuatro bordes de la pantalla */
+  z-index: 10;               /* por encima de todo lo demás */
+  overflow-y: auto;
+  border: 0;
+}
+
+/* La cabecera (título, Salir, Cerrar) se queda arriba al bajar por la partitura */
+.en-atril .visor-cabecera {
+  position: sticky;
+  top: -0.75rem;             /* sube lo justo para tapar el relleno de arriba del visor */
+  z-index: 1;
+  margin: -0.75rem -0.75rem 0.5rem;
+  padding: 0.75rem;
+  background: var(--superficie);
+}
+
+
+/* ---------- 10. Pantallas grandes (tablet y ordenador) ---------- */
+@media (min-width: 768px) {
+  h1 {
+    font-size: 3.5rem;
+  }
+
+  article h2,
+  .lista h2 {
+    font-size: 2rem;
+  }
+
+  /* Tantas columnas como quepan, de al menos 9rem cada una */
+  .fila {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+
+  /* Cuadrados de al menos 9rem: aquí cabe el tamaño de letra de antes */
+  .material {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .con-miniatura .nombre-material {
+    padding: 0.4rem 0.6rem 0.5rem;
+  }
+
+  /* --- Dos columnas: índice a la izquierda, canción a la derecha --- */
+  /* Más ancho que en el móvil, porque ahora caben dos columnas */
+  header,
+  main,
+  .acceso,
+  .carga-inicial {
+    max-width: 72rem;
+  }
+
+  /* <main> pasa a ser una cuadrícula de 2 columnas:
+     16rem fijos para el índice y el resto (1fr) para la canción */
+  main {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: 2rem;
+    align-items: start;      /* cada columna con su propio alto */
+  }
+
+  /* El índice, en la columna 1 */
+  .lista {
+    grid-column: 1;
+    grid-row: 1;
+    /* "Pegajoso": se queda fijo arriba al bajar por la canción.
+       Si hay muchas canciones, se desplaza por dentro. */
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  /* Todo lo demás (bienvenida y fichas), en la columna 2, misma fila:
+     solo uno es visible cada vez, así que no se pisan */
+  main > :not(.lista) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* El índice se ve siempre, aunque haya una canción abierta.
+     Mismo selector que en la sección 5: gana este por ir después. */
+  main:has(:target) .lista {
+    display: block;
+  }
+
+  /* Con el índice siempre a la vista, "← Todas las canciones" sobra */
+  .volver {
+    display: none;
+  }
+
+  /* Bienvenida: visible solo si no hay nada elegido */
+  .bienvenida {
+    display: block;
+    padding: 1.5rem 0;
+    color: var(--texto-suave);
+  }
+
+  main:has(:target) .bienvenida {
+    display: none;
+  }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Codificación de caracteres: para que tildes y eñes se vean bien -->
+  <meta charset="utf-8">
+  <!-- En el móvil, usar el ancho real de la pantalla en vez de encoger la página -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuna de Teleco: Cancionero</title>
+  <!-- Pide a los buscadores (Google…) que no guarden ni enseñen esta web ni sigan
+       sus enlaces: es solo para la tuna. Va aquí y no en un robots.txt porque la
+       web no está en la raíz de la dirección de GitHub Pages, y ahí no serviría. -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Fuentes de Google Fonts: Alegreya (títulos) e IBM Plex Sans (texto).
+       preconnect abre la conexión con Google antes, para que tarden menos. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+
+  <!-- Nuestros estilos (después de las fuentes, para poder usarlas) -->
+  <link rel="stylesheet" href="estilos.css?v=09e1d7d4f8">
+
+  <!-- Genera el índice y las fichas. defer = ejecutarlo cuando la página ya está leída -->
+  <script src="app.js?v=3bdae546a2" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Tuna de Teleco: Cancionero</h1>
+  </header>
+
+  <!-- Lo único que se ve al abrir, mientras llega (y, en la web publicada, se
+       descifra) el catálogo. Así no asoma un buscador con la lista vacía. -->
+  <p class="carga-inicial">Cargando…</p>
+
+  <!-- Pantalla de contraseña: solo en la web publicada, y solo si el móvil aún no
+       tiene guardada la contraseña de la tuna (la deja el enlace mágico). Oculta
+       (hidden) hasta que app.js la necesita; mientras se ve, se oculta <main>. -->
+  <form class="acceso" hidden>
+    <h2><label for="contrasena">Contraseña de la tuna</label></h2>
+    <p>Esta web es solo para la tuna. Si tienes el enlace del grupo, ábrelo y entrarás sin escribir nada.</p>
+    <!-- autocapitalize="none": que el móvil no ponga la primera letra en mayúscula -->
+    <input id="contrasena" class="campo-contrasena" type="password" autocomplete="current-password"
+           autocapitalize="none" autocorrect="off" spellcheck="false">
+    <!-- role="alert": los lectores de pantalla leen el aviso en cuanto aparece -->
+    <p class="aviso-acceso" role="alert" hidden></p>
+    <button type="submit">Entrar</button>
+  </form>
+
+  <!-- Oculto (hidden) hasta tener el catálogo; lo enseña app.js -->
+  <main hidden>
+    <!-- Lista de canciones: la rellena app.js a partir del catálogo.
+         Cada enlace cambia el hash de la URL (#nombre-cancion) y el CSS (:target)
+         muestra solo esa ficha. -->
+    <nav class="lista" aria-label="Canciones">
+      <h2>Canciones</h2>
+      <!-- Buscador: app.js oculta las canciones cuyo título no contiene lo escrito -->
+      <input class="buscador" type="search" placeholder="Buscar canción…" aria-label="Buscar canción">
+      <ul></ul>
+      <!-- Solo se ve si la búsqueda no encuentra nada (hidden = oculto) -->
+      <p class="sin-resultados" hidden>Ninguna canción coincide.</p>
+    </nav>
+
+    <!-- Mensaje de la columna derecha (solo en pantallas anchas) cuando no hay ninguna canción elegida -->
+    <div class="bienvenida">
+      <p>Elige una canción del índice para ver su material.</p>
+    </div>
+
+    <!-- Aquí debajo app.js añade una ficha (<article>) por canción -->
+  </main>
+</body>
+</html>
